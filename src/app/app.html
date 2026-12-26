@@ -1,0 +1,47 @@
+@if (!auth.accessToken()) {
+  <main>
+    <h1>Kitchen Login</h1>
+    <form (ngSubmit)="login()">
+      <label>
+        Email
+        <input name="email" type="email" [(ngModel)]="email" required>
+      </label>
+      <label>
+        Password
+        <input name="password" type="password" [(ngModel)]="password" required>
+      </label>
+      <button type="submit" [disabled]="auth.loading()">Login</button>
+    </form>
+    @if (auth.error(); as error) {
+      <p>{{ error }}</p>
+    }
+  </main>
+} @else {
+  <main>
+    <header>
+      <h1>Kitchen Orders</h1>
+      <button type="button" (click)="logout()">Logout</button>
+      <button type="button" (click)="orders.refresh()" [disabled]="orders.loading()">Refresh</button>
+    </header>
+
+    @if (orders.loading()) {
+      <p>Loading orders...</p>
+    }
+    @if (orders.error(); as error) {
+      <p>{{ error }}</p>
+    }
+    @if (!orders.loading() && !orders.error() && orders.orders().length === 0) {
+      <p>No active orders.</p>
+    }
+
+    @for (order of orders.orders(); track order.id) {
+      <article>
+        <strong>Order #{{ order.id }}</strong>
+        @if (order.status) {
+          <span> - {{ order.status }}</span>
+        }
+        <pre>{{ order | json }}</pre>
+      </article>
+    }
+  </main>
+}
